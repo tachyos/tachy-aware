@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tachy-aware://schemas/route-decision.v0.1.json",
+  "title": "TachyAware RouteDecision v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scope_id", "namespace_digest", "policy_revision", "decision_id", "request_id", "selected_endpoint", "candidate_set_digest", "hard_gate_digest", "residency_evidence_ref", "completion_evidence_ref", "lease_epoch", "fencing_token_digest", "run_epoch", "actual_path_intent", "score_ms", "score_version", "source_revision", "issued_at_ms", "expires_at_ms"],
+  "properties": {
+    "scope_id": {"type": "string", "minLength": 1},
+    "namespace_digest": {"type": "string", "minLength": 1},
+    "policy_revision": {"type": "string", "minLength": 1},
+    "decision_id": {"type": "string", "minLength": 1},
+    "request_id": {"type": "string", "minLength": 1},
+    "selected_endpoint": {"type": "string", "minLength": 1},
+    "candidate_set_digest": {"type": "string", "minLength": 1},
+    "hard_gate_digest": {"type": "string", "minLength": 1},
+    "residency_evidence_ref": {"type": "string", "minLength": 1},
+    "completion_evidence_ref": {"type": "string", "minLength": 1},
+    "lease_epoch": {"type": "integer", "minimum": 0},
+    "fencing_token_digest": {"type": "string", "minLength": 1},
+    "run_epoch": {"type": "integer", "minimum": 0},
+    "actual_path_intent": {"enum": ["LocalReuse", "RemoteLoad", "PrefetchThenRun", "Recompute", "Recovery"]},
+    "score_ms": {"type": "integer", "minimum": 0},
+    "score_version": {"type": "string", "minLength": 1},
+    "source_revision": {"type": "string", "minLength": 1},
+    "issued_at_ms": {"type": "integer", "minimum": 0},
+    "expires_at_ms": {"type": "integer", "minimum": 0}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tachy-aware://schemas/route-scope.v0.1.json",
+  "title": "TachyAware RouteScope v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scope_id", "tenant_id", "run_id", "run_epoch", "quantum_id", "candidate_endpoint_ids", "allowed_fallbacks", "issued_at_ms", "expires_at_ms", "policy_revision", "signer", "scope_digest", "signature_ref", "signature_verified"],
+  "properties": {
+    "scope_id": {"type": "string", "minLength": 1},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "run_epoch": {"type": "integer", "minimum": 0},
+    "quantum_id": {"type": "string", "minLength": 1},
+    "candidate_endpoint_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "allowed_fallbacks": {"type": "array", "items": {"enum": ["LocalReuse", "RemoteLoad", "PrefetchThenRun", "Recompute", "Recovery"]}},
+    "issued_at_ms": {"type": "integer", "minimum": 0},
+    "expires_at_ms": {"type": "integer", "minimum": 0},
+    "policy_revision": {"type": "string", "minLength": 1},
+    "signer": {"type": "string", "minLength": 1},
+    "scope_digest": {"type": "string", "minLength": 1},
+    "signature_ref": {"type": "string", "minLength": 1},
+    "signature_verified": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tachy-aware://schemas/route-request.v0.1.json",
+  "title": "TachyAware RouteRequest v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "tenant_id", "run_id", "run_epoch", "model_revision", "layout_fingerprint", "environment_epoch", "namespace_digest", "demand_ref", "deadline_ms"],
+  "properties": {
+    "request_id": {"type": "string", "minLength": 1},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "run_epoch": {"type": "integer", "minimum": 0},
+    "model_revision": {"type": "string", "minLength": 1},
+    "layout_fingerprint": {"type": "string", "minLength": 1},
+    "environment_epoch": {"type": "string", "minLength": 1},
+    "namespace_digest": {"type": "string", "minLength": 1},
+    "demand_ref": {"type": "string", "minLength": 1},
+    "deadline_ms": {"type": "integer", "minimum": 0}
+  }
+}

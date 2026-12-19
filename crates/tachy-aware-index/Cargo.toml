@@ -1,0 +1,12 @@
+[package]
+name = "tachy-aware-index"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Bounded local projection for TachyAware endpoint facts"
+
+[dependencies]
+tachy-aware-core = { path = "../tachy-aware-core" }
+
+[lints]
+workspace = true
