@@ -1,6 +1,6 @@
 # TachyAware 架构设计
 
-> 文内版本 **v0.3**（2026-12-19）。
+> 文内版本 **v0.4**（2026-12-20）。
 > 状态：参考实现初版，已包含无网络依赖的确定性路由核心和有界本地事实投影。网关适配、真实 Data Layer、Warp 激活和 GPU 路径尚待联合验收。
 
 ## 核心原则
@@ -23,7 +23,7 @@ TachyAware 是路由策略执行器。它不发行租约，不修改运行纪元
 
 ## 硬门
 
-路由顺序固定为身份和租户、RouteScope 签名与有效期、RunEpoch、模型与布局、DataLease 和 fencing、Completion 可用性、Provider 能力、环境纪元、数据预算，最后才进行成本排序。过期投影只能影响排序，不能通过安全硬门。
+路由顺序固定为身份和租户、RouteScope 签名与有效期、RunEpoch、模型与布局、DataLease 和 fencing、Completion 可用性、Provider 能力、环境纪元、数据预算，最后才进行成本排序。权威事实过期或订阅断档时停止使用受影响候选，重列并验证连续性后再恢复。性能估计陈旧可以降权或丢弃。
 
 ## 成本评分
 
@@ -37,7 +37,14 @@ Tie-break 使用端点 ID，确保回放确定性。`DataPerformanceCommitment::
 
 ## 安全命名空间
 
-路由键必须先包含 tenant、subject、数据域、模型修订、Tokenizer、模板、适配器、量化、布局、并行策略、模态摘要、Agent/工作流版本、RunEpoch、环境纪元和缓存盐，再使用可复用前缀。原始提示词和租户明文不进入日志。
+Connector 与数据层维护稳定前缀身份，包含租户、隔离域、复用分区与盐版本、有效输入、前缀链、位置、模型与适配器、状态语义和布局等。路由的短期投影另行绑定当前主体、项目、用途、Run、工作流、权限修订和有效期。新 Run 可重新解析相同内容，但不得继承旧授权或命中回执。日志不记录原始提示词、租户明文或可跨域关联的键。
+
+### 决定的有效范围
+
+1. 签发的 `RouteScope` 确定候选、运行、阶段、资源与允许的主路径和回退。请求、端点事实、数据需求和驻留证据必须各自绑定到可验证的同一作用域。命名空间摘要由可信映射生成。不能直接回显请求中的值证明绑定。
+2. 决定的最迟激活时间取本地 TTL、签发范围、请求期限、数据租约、授权与策略、驻留证据、相关预留及其他必需事实的最早安全截止。跨时钟域保守换算。每一项均需满足 `now < expiry`，未来生效、溢出、缺必需期限或不能确定时拒绝。Warp 激活时独立重验。
+3. 只将数据层连续且已验证的区间投影为 `hit_prefix_length`，单位 Token。首缺从 0 计，尾块使用实际有效长度。分片取共同连续前缀。当前核心仅接受 `Ready`，不能通过改状态放行 `partial_hit`。未就绪、需重算或缺完成事实时回到 Loom 批准路径准备，取得新证据后再选。
+4. 历史 `actual_path` 只证明过去的执行。当前 `actual_path_intent` 必须在签发集合内并满足当次授权与预算，不能从历史回执自动复制。语义候选只用于已批准的可选准备，不能签发精确命中。没有合法端点时返回受范围保护的拒绝，不把无权限端点明细提供给调用者。
 
 ## 规模化分层
 
@@ -54,3 +61,9 @@ TachyAware 可以适配 Gateway API Inference Extension、SGLang Router、NVIDIA
 已实现：纯 Rust 硬门、确定性评分、稳定 tie-break、无端点信息泄露的拒绝、过期投影标识、RouteScope/RouteRequest/RouteDecision Schema 和单元测试。
 
 未实现：生产密码学签名验证、真实租约服务、Completion 服务、EPP/ext-proc、Dynamo/SGLang/vLLM 适配、真实 Transfer、Warp RPC、M6/Spark Provider、跨 Cell 复制和生产性能证据。Schema 中的 `signature_verified` 是输入硬门，不代表本仓已经实现密码学验签。
+
+当前 `crates/tachy-aware-core/src/lib.rs` 的 `RouteDecision` 复制请求的命名空间，`RouteScope` 和 `EndpointFacts` 尚缺独立比对依据。决定期限只合并本地 TTL 与范围到期，尚未收紧到所有有效期限。`signature_verified`、非空引用和本地 `stable_digest` 都不能作生产验签凭据。以上差距见[开发计划](DEV_PLAN.md)。
+
+## 更改记录
+
+- v0.4（2026-12-20）：分离稳定身份与短期授权，规定决定有效期、前缀单位和历史路径的使用边界。
