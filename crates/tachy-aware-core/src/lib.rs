@@ -73,7 +73,7 @@ impl RouteScope {
             && self.signature_verified
             && self.expires_at_ms >= self.issued_at_ms
             && now_ms >= self.issued_at_ms
-            && now_ms <= self.expires_at_ms
+            && now_ms < self.expires_at_ms
     }
 }
 
@@ -186,7 +186,7 @@ impl RouteEngine {
                 endpoint_id: None,
             });
         }
-        if now_ms > request.deadline_ms {
+        if now_ms >= request.deadline_ms {
             return Err(RouteError {
                 code: RouteReject::DeadlineExceeded,
                 endpoint_id: None,
@@ -301,7 +301,7 @@ fn hard_gate(
     if endpoint.environment_epoch != request.environment_epoch {
         return Err(RouteReject::EnvironmentEpochMismatch);
     }
-    if endpoint.lease_expires_at_ms < now_ms {
+    if now_ms >= endpoint.lease_expires_at_ms {
         return Err(RouteReject::LeaseExpired);
     }
     if endpoint.fencing_token_digest.is_empty() {
@@ -471,6 +471,39 @@ mod tests {
             .select(&request(), &scope(), &[endpoint("ep-a", 1)], 10_001)
             .unwrap_err();
         assert_eq!(err.code, RouteReject::InvalidRouteScope);
+    }
+
+    #[test]
+    fn scope_and_deadline_expire_at_the_exact_boundary() {
+        let mut exact_scope = scope();
+        exact_scope.expires_at_ms = 200;
+        assert_eq!(
+            RouteEngine::default()
+                .select(&request(), &exact_scope, &[endpoint("ep-a", 1)], 200)
+                .unwrap_err()
+                .code,
+            RouteReject::InvalidRouteScope
+        );
+
+        let mut exact_deadline = request();
+        exact_deadline.deadline_ms = 200;
+        assert_eq!(
+            RouteEngine::default()
+                .select(&exact_deadline, &scope(), &[endpoint("ep-a", 1)], 200)
+                .unwrap_err()
+                .code,
+            RouteReject::DeadlineExceeded
+        );
+    }
+
+    #[test]
+    fn lease_expires_at_the_exact_boundary_before_scoring() {
+        let mut ep = endpoint("ep-a", 1);
+        ep.lease_expires_at_ms = 200;
+        let err = RouteEngine::default()
+            .select(&request(), &scope(), &[ep], 200)
+            .unwrap_err();
+        assert_eq!(err.code, RouteReject::NoEligibleEndpoint);
     }
     #[test]
     fn model_mismatch_not_scored() {
