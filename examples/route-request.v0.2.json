@@ -1,0 +1,12 @@
+{
+  "request_id": "r1",
+  "tenant_id": "tenant-a",
+  "run_id": "run-demo",
+  "run_epoch": 0,
+  "model_revision": "weights-r7",
+  "layout_fingerprint": "paged-kv-v1",
+  "environment_epoch": "env-1",
+  "namespace_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "demand_ref": "tachy-data:data-demand:demo@v1#sha256=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "deadline_ms": 95
+}

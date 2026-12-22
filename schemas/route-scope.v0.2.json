@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tachy-aware://schemas/route-scope.v0.2.json",
+  "title": "TachyAware RouteScope v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope_id",
+    "tenant_id",
+    "run_id",
+    "run_epoch",
+    "quantum_id",
+    "candidate_endpoint_ids",
+    "allowed_fallbacks",
+    "issued_at_ms",
+    "expires_at_ms",
+    "policy_revision",
+    "signer",
+    "scope_digest",
+    "signature_ref",
+    "signature_verified",
+    "demand_ref",
+    "namespace_digest",
+    "primary_path",
+    "authorization_expires_at_ms"
+  ],
+  "properties": {
+    "scope_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "run_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "run_epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "quantum_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "candidate_endpoint_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "allowed_fallbacks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "LocalReuse",
+          "RemoteLoad",
+          "PrefetchThenRun",
+          "Recompute",
+          "Recovery"
+        ]
+      },
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "issued_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "expires_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "policy_revision": {
+      "$ref": "#/$defs/identifier"
+    },
+    "signer": {
+      "const": "loom"
+    },
+    "scope_digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "signature_ref": {
+      "$ref": "#/$defs/identifier"
+    },
+    "signature_verified": {
+      "type": "boolean",
+      "const": false,
+      "description": "Wire placeholder only. Always verify the detached signature against independent local policy."
+    },
+    "demand_ref": {
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^tachy-data:data-demand:[^\\s:#@\\x00-\\x1f\\x7f-\\x9f]+@v1#sha256=[a-f0-9]{64}$",
+      "not": {
+        "pattern": "[\\s\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    },
+    "namespace_digest": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "primary_path": {
+      "enum": [
+        "LocalReuse",
+        "RemoteLoad",
+        "PrefetchThenRun",
+        "Recompute",
+        "Recovery"
+      ]
+    },
+    "authorization_expires_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "not": {
+        "pattern": "[\\s\\x00-\\x1f\\x7f-\\x9f]"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "primary_path": {
+            "const": "LocalReuse"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allowed_fallbacks": {
+            "not": {
+              "contains": {
+                "const": "LocalReuse"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_path": {
+            "const": "RemoteLoad"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allowed_fallbacks": {
+            "not": {
+              "contains": {
+                "const": "RemoteLoad"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_path": {
+            "const": "PrefetchThenRun"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allowed_fallbacks": {
+            "not": {
+              "contains": {
+                "const": "PrefetchThenRun"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_path": {
+            "const": "Recompute"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allowed_fallbacks": {
+            "not": {
+              "contains": {
+                "const": "Recompute"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "primary_path": {
+            "const": "Recovery"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allowed_fallbacks": {
+            "not": {
+              "contains": {
+                "const": "Recovery"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

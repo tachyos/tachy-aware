@@ -7,3 +7,15 @@ description = "Deterministic TachyOS semantic routing policy core"
 
 [lints]
 workspace = true
+
+[dependencies]
+serde = {version = "1", features = ["derive"], optional = true}
+serde_json = {version = "1", optional = true}
+tachy-contract-ref = { path = "../../../tachy-common/rs/contract-ref" }
+
+[features]
+signed = ["tachy-contract-ref/signed"]
+wire = ["signed", "dep:serde", "dep:serde_json"]
+
+[dev-dependencies]
+ed25519-dalek = { version = "2.2.0", default-features = false, features = ["fast", "zeroize"] }

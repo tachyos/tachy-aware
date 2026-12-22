@@ -43,7 +43,11 @@ impl ResidencyIndex {
         &self.source_revision
     }
     pub fn is_stale_at(&self, now_ms: u64) -> bool {
-        now_ms.saturating_sub(self.observed_at_ms) > self.max_staleness_ms
+        now_ms < self.observed_at_ms
+            || self
+                .observed_at_ms
+                .checked_add(self.max_staleness_ms)
+                .is_none_or(|expires| now_ms >= expires)
     }
 }
 #[cfg(test)]
@@ -52,6 +56,9 @@ mod tests {
     use tachy_aware_core::*;
     fn endpoint() -> EndpointFacts {
         EndpointFacts {
+            namespace_digest: "a".repeat(64),
+            demand_ref: "demand:1".into(),
+            path_intent: ActualPath::LocalReuse,
             endpoint_id: "ep".into(),
             tenant_id: "t".into(),
             run_epoch: 1,
@@ -72,6 +79,10 @@ mod tests {
             activation_delay_ms: 0,
             staleness_penalty_ms: 0,
             residency: ResidencyEvidence {
+                endpoint_id: "ep".into(),
+                namespace_digest: "a".repeat(64),
+                demand_ref: "demand:1".into(),
+                expires_at_ms: 100,
                 source_revision: "r".into(),
                 completion_ref: "c".into(),
                 hit_prefix_length: 0,
@@ -88,7 +99,9 @@ mod tests {
         let mut index = ResidencyIndex::new("rev-1", 100, 50);
         index.upsert(endpoint());
         assert_eq!(index.len(), 1);
-        assert!(!index.is_stale_at(150));
+        assert!(index.is_stale_at(99));
+        assert!(!index.is_stale_at(149));
+        assert!(index.is_stale_at(150));
         assert!(index.is_stale_at(151));
         index.remove("ep");
         assert_eq!(index.len(), 0);

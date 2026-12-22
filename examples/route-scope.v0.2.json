@@ -1,0 +1,24 @@
+{
+  "scope_id": "scope-demo",
+  "tenant_id": "tenant-a",
+  "run_id": "run-demo",
+  "run_epoch": 0,
+  "quantum_id": "q1",
+  "candidate_endpoint_ids": [
+    "local-reference"
+  ],
+  "allowed_fallbacks": [
+    "Recompute"
+  ],
+  "primary_path": "LocalReuse",
+  "namespace_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "demand_ref": "tachy-data:data-demand:demo@v1#sha256=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "authorization_expires_at_ms": 91,
+  "issued_at_ms": 10,
+  "expires_at_ms": 99,
+  "policy_revision": "policy-17",
+  "signer": "loom",
+  "signature_ref": "test-signed-binding-v1",
+  "signature_verified": false,
+  "scope_digest": "e94bf502faeb531a910dfc4919297f5c154fd41f73b7f82e46d260ee85687398"
+}

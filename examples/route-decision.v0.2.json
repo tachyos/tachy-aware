@@ -1,0 +1,21 @@
+{
+  "scope_id": "scope-demo",
+  "namespace_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "policy_revision": "policy-17",
+  "decision_id": "75b1614d2da6e1c6416d81358d5a8ab5057eb57e3606913f7d076ddcc93d9466",
+  "request_id": "r1",
+  "selected_endpoint": "local-reference",
+  "candidate_set_digest": "7f32b60299c59edcac99540ddc73689113ab554621b0f6c9abb5992fbc268ef2",
+  "hard_gate_digest": "77231a6ffdc3af54d499ae4446f6eedb67c60559ca59565d7a5a074ec452ada6",
+  "residency_evidence_ref": "residency-1",
+  "completion_evidence_ref": "ready-1",
+  "lease_epoch": 1,
+  "fencing_token_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "run_epoch": 0,
+  "actual_path_intent": "LocalReuse",
+  "score_ms": 6,
+  "score_version": "tachy-aware-score.v0.1",
+  "source_revision": "residency-1",
+  "issued_at_ms": 20,
+  "expires_at_ms": 81
+}
