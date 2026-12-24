@@ -9,6 +9,7 @@
 mod authority;
 #[cfg(feature = "signed")]
 pub use authority::{ConfirmedRoute, ExactRoute, PreparedRoute, RouteAuthority};
+pub mod replicas;
 #[cfg(feature = "wire")]
 mod wire;
 
