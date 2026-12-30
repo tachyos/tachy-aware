@@ -1,6 +1,6 @@
 # TachyAware 架构设计
 
-> 文内版本 **v0.10**（2026-12-24）。
+> 文内版本 **v0.11**（2026-12-24）。
 > 状态：参考实现初版，已包含无网络依赖的确定性路由核心和有界本地事实投影。网关适配、真实 Data Layer、Warp 激活和 GPU 路径尚待联合验收。
 
 ## 核心原则
@@ -132,7 +132,15 @@ TachyAware 只把已注册的 `BundleRef`、`BackendVariant`、`RuntimeProfile`�
 
 Aware 不签发 CellActivation，也不改变 Bundle 内的状态身份、布局、租约和 Completion 权威。Bundle revision、environment epoch、route epoch 或 fencing 发生变化时，候选必须重新验证并可安全拒绝。
 
+## 消息传递规范接缝
+
+Aware 的 RouteScope、RouteRequest 和 RouteDecision 属于 M1/M2 引用消息。核心保持纯函数和可重放，网络适配、签名验证和连接复用在仓外层完成。RouteView 只在请求或阶段边界 resolve，Decode 复用已验证的 decision。
+
+RouteDecision 不能签发 lease、CellActivation 或 Completion。Bundle digest、layout、tenant、environment epoch、route epoch、member epoch digest 和 fencing 变化时必须重新校验。JSON 适合作为 gateway 和回放输入，不能进入 Token 或 Decode 循环。
+
 ## 更改记录
+
+- v0.11（2026-12-24）：接入消息传递规范，固定 RouteScope、RouteDecision、RouteView 的强类型引用和热路径边界。
 
 - v0.10（2026-12-24）：加入 InferenceCellBundle 候选路由接缝，固定 Aware 只投影事实、不签发激活且不按模型名分支。
 
